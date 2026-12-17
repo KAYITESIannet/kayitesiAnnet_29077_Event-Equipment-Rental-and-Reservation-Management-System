@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase VII Interactive BI Portal | Event Equipment Rental DB</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #1e293b; --surface-hover: #273549; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      padding: 1.5rem 2rem; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    header h1 { font-size: 1.35rem; }
+    header p { color: #cbd5e1; font-size: 0.88rem; }
+    .badge { background: rgba(56,189,248,0.15); border: 1px solid var(--accent); color: var(--accent); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    nav { display: flex; gap: 0.5rem; padding: 0.9rem 2rem; background: #070b14; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    nav button { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.5rem 1.1rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+    nav button.active, nav button:hover { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    main { max-width: 1180px; margin: 1.5rem auto; padding: 0 1.5rem 3rem; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .kpi-card { cursor: pointer; transition: 0.2s; }
+    .kpi-card:hover { background: var(--surface-hover); border-color: var(--accent); transform: translateY(-2px); }
+    .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin: 0.25rem 0; color: var(--accent); }
+    .kpi-sub { font-size: 0.8rem; color: var(--green); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem; }
+    h2 { font-size: 1.05rem; margin-bottom: 0.9rem; color: #e2e8f0; border-bottom: 1px solid var(--border); padding-bottom: 0.45rem; display: flex; justify-content: space-between; align-items: center; }
+    .hint { font-size: 0.75rem; color: var(--accent); font-weight: 500; }
+    .bar-row { margin-bottom: 0.8rem; padding: 0.45rem 0.6rem; border-radius: 8px; cursor: pointer; transition: 0.15s; }
+    .bar-row:hover { background: rgba(56,189,248,0.1); }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.25rem; }
+    .bar-track { background: #0f172a; height: 10px; border-radius: 6px; overflow: hidden; }
+    .bar-fill { background: linear-gradient(90deg, #38bdf8, #818cf8); height: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); background: rgba(15,23,42,0.5); }
+    tr.clickable-row { cursor: pointer; transition: 0.15s; }
+    tr.clickable-row:hover { background: rgba(56,189,248,0.12); }
+    .pill { padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.74rem; font-weight: 700; }
+    .pill-ok { background: rgba(34,197,94,0.15); color: var(--green); }
+    .pill-no { background: rgba(239,68,68,0.15); color: var(--red); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .chip { background: #0f172a; border: 1px solid var(--border); color: var(--muted); padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+    .chip.active, .chip:hover { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
+    .sim-box { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin-bottom: 0.9rem; }
+    select, input[type="date"], input[type="number"] { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 0.5rem 0.7rem; border-radius: 8px; }
+    .btn { background: var(--accent); color: #0f172a; border: none; padding: 0.52rem 1.05rem; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn:hover { opacity: 0.9; }
+    .alert { padding: 0.85rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.88rem; margin-top: 0.7rem; }
+    .alert-ok { background: rgba(34,197,94,0.15); border: 1px solid var(--green); color: var(--green); }
+    .alert-no { background: rgba(239,68,68,0.15); border: 1px solid var(--red); color: var(--red); }
+    /* Modal Styles */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--accent); border-radius: 14px; max-width: 560px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; margin-bottom: 1rem; }
+    .modal-close { background: transparent; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+    .modal-close:hover { color: var(--text); }
+    pre { background: #0b1120; border: 1px solid var(--border); padding: 0.8rem; border-radius: 8px; font-size: 0.8rem; color: #7dd3fc; overflow-x: auto; margin-top: 0.75rem; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 1.25rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Event Equipment Rental & Reservation Management System</h1>
+    <p>INSY 8311 Interactive BI Portal | Kayitesi Annet (ID: 29077 | Group B)</p>
+  </div>
+  <span class="badge">Oracle 21c PDB: B_29077_ANNET_EVENTRENTAL_DB</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('overview', this)">1. Executive BI Analytics</button>
+  <button onclick="showTab('calculator', this)">2. Rental Quote & Availability</button>
+  <button onclick="showTab('schema', this)">3. 3NF Architecture & Tuning</button>
+  <button onclick="showTab('security', this)">4. Phase VI Trigger Simulator</button>
+  <button onclick="showTab('phases', this)">5. Capstone Roadmap (Phases I–VII)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: BI ANALYTICS -->
+  <section id="overview" class="tab-content active">
+    <div class="kpi-grid">
+      <div class="card kpi-card" onclick="openModal('11 Normalized 3NF Tables', 'All 29 columns from event_rental_raw.csv were decomposed into 11 3NF tables: DISTRICT, EVENT_TYPE, STAFF, CATEGORY, SUPPLIER, CUSTOMER, EQUIPMENT, RESERVATION, RESERVATION_ITEM, PAYMENT, and RETURN_RECORD.', 'SELECT COUNT(*) FROM user_tables; -- 11 3NF tables + 0 orphan rows')">
+        <div class="kpi-label">Normalized 3NF Tables</div>
+        <div class="kpi-val">11 Tables</div>
+        <div class="kpi-sub">Click for schema breakdown</div>
+      </div>
+      <div class="card kpi-card" onclick="openModal('146 Validated Reservations', '528 raw CSV rows were staged in STG_EVENT_RENTAL, cleaned (dates, RWF strings, spellings), and deduplicated to 523 clean line items across 146 distinct bookings.', 'SELECT COUNT(*) FROM reservation; -- 146 rows\nSELECT COUNT(*) FROM reservation_item; -- 523 rows')">
+        <div class="kpi-label">Validated Bookings</div>
+        <div class="kpi-val">146</div>
+        <div class="kpi-sub">Click for ETL cleaning metrics</div>
+      </div>
+      <div class="card kpi-card" onclick="openModal('10 Active Equipment SKUs', 'Catalog spans 6 categories (Tents, Sound, Lighting, Seating, Tables, Tableware) with 4 external sub-rental suppliers and company-owned stock.', 'SELECT * FROM vw_category_revenue_summary;')">
+        <div class="kpi-label">Equipment Catalog</div>
+        <div class="kpi-val">10 SKUs</div>
+        <div class="kpi-sub">Click to inspect catalog SQL</div>
+      </div>
+      <div class="card kpi-card" onclick="openModal('Optimizer Cost Reduction: 2 → 0', 'Creating composite index IDX_RES_DATE_STATUS on RESERVATION(event_start_date, status) eliminated full table scans for upcoming booking lookups.', 'EXPLAIN PLAN FOR SELECT booking_ref, venue, status FROM reservation WHERE event_start_date >= DATE \'2026-01-01\' AND status = \'Confirmed\';')">
+        <div class="kpi-label">Optimizer Gain</div>
+        <div class="kpi-val">Cost 2 → 0</div>
+        <div class="kpi-sub">Click for DBMS_XPLAN proof</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Revenue by Category <span class="hint">Click any bar to filter table below</span></h2>
+        <div id="cat-bars"></div>
+      </div>
+      <div class="card">
+        <h2>District Demand Share <span class="hint">Click any district for details</span></h2>
+        <div id="dist-bars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Equipment Revenue Ranking (DENSE_RANK) <span class="hint">Click any row for item details</span></h2>
+      <div class="filter-bar" id="cat-filters"></div>
+      <table>
+        <thead>
+          <tr><th>Rank</th><th>Code</th><th>Equipment Name</th><th>Category</th><th>Daily Rate (RWF)</th><th>Stock</th></tr>
+        </thead>
+        <tbody id="equip-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: INTERACTIVE RENTAL QUOTE & AVAILABILITY (PHASE V) -->

@@ -1,0 +1,1 @@
+booking_id,booking_date,event_start_date,event_end_date,event_type,venue,customer_code,customer_type,customer_district,staff_code,staff_role,item_code,item_name,category,supplier,stock_owned,quantity,daily_rate,deposit_date,deposit_amount,final_payment_date,final_payment_amount,payment_method,return_date,qty_returned,qty_damaged,qty_missing,damage_charge,booking_status
